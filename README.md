@@ -4,7 +4,7 @@ Steam판 결투 화면에서 상대 여신이 고를 수 있는 카드를 확인
 
 [![Windows용 최신 버전 다운로드](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
-1.0.0 버전 배포!
+1.0.0 버전 배포! 기본적으로 EXE만 받아서 실행시키면 되지만
 
 빌드를 하고 싶은 분들은 코드를 다운받아서 Build.cmd를 실행시키면 됩니다!
 
