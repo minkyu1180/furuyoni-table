@@ -13,13 +13,87 @@ using System.Threading;
 using System.Windows.Forms;
 
 namespace FuruyoniReference {
+internal static class UiLang {
+    internal static readonly string[] Codes={"ko","ja","en","zh-Hans","zh-Hant"};
+    internal static readonly string[] Display={"한국어","日本語","English","简体中文","繁體中文"};
+    internal static readonly string[] Fonts={"Malgun Gothic","Yu Gothic UI","Segoe UI","Microsoft YaHei UI","Microsoft JhengHei UI"};
+    internal static readonly Dictionary<string,string[]> Labels=new Dictionary<string,string[]>(StringComparer.Ordinal);
+    static int index;
+    internal static string Code {
+        get { return Codes[index]; }
+        set { index=Array.IndexOf(Codes,value);if(index<0)index=2; }
+    }
+    internal static string FontFamily {get{return Fonts[index];}}
+    internal static string Local(string[] values){return values[index];}
+    internal static string Preference(string name){
+        string s=(name??"").Trim().Replace('_','-').ToLowerInvariant();
+        if(s=="ko" || s=="ja" || s=="en")return s;
+        if(s=="zh-hans"||s=="zh-chs"||s=="zh-cn"||s=="zh-sg")return "zh-Hans";
+        if(s=="zh-hant"||s=="zh-cht"||s=="zh-tw"||s=="zh-hk"||s=="zh-mo")return "zh-Hant";
+        return "";
+    }
+    internal static string Resolve(string preference,string system){
+        string p=Preference(preference);
+        if(p!="")return p;
+        string[] parts=(system??"").Replace('_','-').ToLowerInvariant().Split('-');
+        if(parts[0]=="ko" || parts[0]=="ja")return parts[0];
+        if(parts[0]!="zh")return "en";
+        if(parts.Contains("hant") || parts.Contains("cht"))return "zh-Hant";
+        if(parts.Contains("hans") || parts.Contains("chs"))return "zh-Hans";
+        return parts.Any(x=>x=="tw"||x=="hk"||x=="mo")?"zh-Hant":"zh-Hans";
+    }
+    internal static string Label(string key){
+        string[] value;
+        if(Labels.TryGetValue(key,out value))return Local(value);
+        if(key=="error.start")return "Could not start.";
+        if(key=="title")return "Furuyoni Table";
+        if(key.StartsWith("납 ",StringComparison.Ordinal))return Label("납")+key.Substring(1);
+        return key;
+    }
+    internal static string Unknown {get{return Label("미확인");}}
+    internal static bool Test(Catalog catalog){
+        if(Resolve("","zh-CN")!="zh-Hans" || Resolve("","zh-SG")!="zh-Hans" ||
+           Resolve("","zh-TW")!="zh-Hant" || Resolve("","zh-MO")!="zh-Hant" ||
+           Resolve("","zh-HK")!="zh-Hant" || Resolve("","zh-Hans-HK")!="zh-Hans" ||
+           Resolve("","zh-Hant-CN")!="zh-Hant" || Resolve("zh-Hant","zh-CN")!="zh-Hant" ||
+           Resolve("","ja-JP")!="ja" || Resolve("bad","ko-KR")!="ko" || Resolve("","it-IT")!="en")return false;
+        if(catalog.Forms.Count!=55 || catalog.Forms.SelectMany(f=>f.Cards).Select(c=>c.Id).Distinct().Count()!=479)return false;
+        if(Labels.Count<40 || Labels.Values.Any(v=>v.Length!=Codes.Length||v.Any(String.IsNullOrWhiteSpace)))return false;
+        string previous=Code;
+        try {
+            foreach(var lang in Codes){
+                Code=lang;
+                var settings=new SavedState{Language=lang,Scale=100};
+                var again=SavedState.Parse(settings.Lines());
+                if(again.Language!=lang||again.Scale!=100)return false;
+                foreach(var form in catalog.Forms){
+                    if(form.Cards.Any(c=>!c.Id.StartsWith(form.EditionKey=="재연 1-2"?"RE-":"NA-",StringComparison.Ordinal)))return false;
+                    if(String.IsNullOrWhiteSpace(form.Name)||String.IsNullOrWhiteSpace(form.Edition))return false;
+                    foreach(var card in form.Cards){
+                        if(String.IsNullOrWhiteSpace(card.Name)||String.IsNullOrWhiteSpace(card.Effect)||
+                           (card.Effects[0]=="—")!=(card.Effect=="—"))return false;
+                    }
+                }
+            }
+            return true;
+        } finally {Code=previous;}
+    }
+}
+
 internal sealed class Card {
-    public string Id, Group, Name, Kind, Range, Damage, Resource, Effect;
+    public string Id,Group,Kind,Range,Damage,Resource;
+    internal string[] Names,Effects;
+    public string Name {get{return UiLang.Local(Names);}}
+    public string Effect {get{return UiLang.Local(Effects);}}
     public bool Normal { get { return Group == "통상패"; } }
     public bool Special { get { return Group == "비장패"; } }
 }
 internal sealed class Goddess {
-    public string Id, Name, Edition;
+    public string Id;
+    internal string[] Names;
+    internal string EditionKey;
+    public string Name {get{return UiLang.Local(Names);}}
+    public string Edition {get{return UiLang.Label(EditionKey);}}
     public List<Card> Cards = new List<Card>();
     public override string ToString() { return Name + "  ·  " + Edition; }
 }
@@ -36,11 +110,13 @@ internal sealed class Catalog {
                 if(!loadFixtures && line.StartsWith("T\t",StringComparison.Ordinal))continue;
                 string[] p = line.Split('\t');
                 switch(p[0]) {
+                    case "L": UiLang.Labels[p[1]]=p.Skip(2).ToArray();break;
                     case "F":
-                        Goddess f = new Goddess { Id=p[1], Name=p[2], Edition=p[3] };
+                        Goddess f=new Goddess{Id=p[1],Names=new[]{p[2],p[4],p[5],p[6],p[7]},EditionKey=p[3]};
                         Forms.Add(f); ById.Add(f.Id, f); break;
                     case "C":
-                        ById[p[1]].Cards.Add(new Card { Id=p[2], Group=p[3], Name=p[4], Kind=p[5], Range=p[6], Damage=p[7], Resource=p[8], Effect=p[9] }); break;
+                        ById[p[1]].Cards.Add(new Card{Id=p[2],Group=p[3],Names=new[]{p[4],p[10],p[11],p[14],p[15]},
+                            Kind=p[5],Range=p[6],Damage=p[7],Resource=p[8],Effects=new[]{p[9],p[12],p[13],p[16],p[17]}}); break;
                     case "P":
                         byte[] sample = Convert.FromBase64String(p[4]);
                         Faces.Add(new Face(p[2], sample)); break;
@@ -133,6 +209,7 @@ internal static class Win {
         var title=new StringBuilder(256);GetWindowText(window,title,title.Capacity);
         string name=title.ToString().ToLowerInvariant();
         return name.Contains("furuyoni") || name.Contains("sakura arms") || name.Contains("桜降る代") ||
+            name.Contains("散樱乱武") || name.Contains("散櫻亂武") ||
             name.Contains("후루요니") || name.Contains("벚꽃 내리는 시대") || name.Contains("벚꽃결투") || name.Contains("벚꽃 결투");
     }
     static bool HasGameExecutable(IntPtr window){
@@ -290,7 +367,7 @@ internal sealed class Face {
     internal readonly FaceView[] Views;
     internal Face(string key, byte[] rgb) {
         if (rgb.Length != 3 * PortraitGrid.Points.Length)
-            throw new InvalidDataException("초상화 자료 버전이 일치하지 않습니다.");
+            throw new InvalidDataException(UiLang.Label("error.face"));
         Key = key;
         Views = new[] { new FaceView(key, rgb, false), new FaceView(key, rgb, true) };
     }
@@ -431,7 +508,7 @@ internal static class Vision {
 
 internal static class Style {
     internal static readonly Color Back=Color.FromArgb(246,244,238);
-    internal static Font Font(float size,bool bold) { return new Font("Malgun Gothic",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel); }
+    internal static Font Font(float size,bool bold) { return new Font(UiLang.FontFamily,size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel); }
     internal static void Fill(Graphics g, Rectangle r, Color c) {using(Brush b=new SolidBrush(c))g.FillRectangle(b,r);}
     internal static void TextAt(Graphics g,string s,Font f,Color color,Rectangle r,bool right) {
         if(r.Width<=0||r.Height<=0)return;
@@ -480,7 +557,7 @@ internal sealed class Sheet : IDisposable {
     readonly float mediumPixels;
     internal Goddess Selection {get;private set;}
     internal float DisplayTextPixels {get;private set;}
-    string notice="미확인";
+    string notice=UiLang.Unknown;
     Bitmap image;
     readonly Color ink=Color.FromArgb(35,34,32), belt=Color.FromArgb(47,47,45),
         paper=Color.FromArgb(243,242,237), stripe=Color.FromArgb(229,228,222);
@@ -519,10 +596,10 @@ internal sealed class Sheet : IDisposable {
     }
     static string Stats(Card c,string[] resources){
         var parts=new List<string>();
-        if(c.Damage!="—")parts.Add("피해 "+c.Damage);
-        if(c.Range!="—")parts.Add("간격 "+c.Range);
-        parts.AddRange(resources.Where(p=>p!="—"&&!p.StartsWith("소비 ")));
-        if(!c.Normal&&!c.Special)parts.Add(c.Group);
+        if(c.Damage!="—")parts.Add(UiLang.Label("피해")+" "+c.Damage);
+        if(c.Range!="—")parts.Add(UiLang.Label("간격")+" "+c.Range);
+        parts.AddRange(resources.Where(p=>p!="—"&&!p.StartsWith("소비 ")).Select(UiLang.Label));
+        if(!c.Normal&&!c.Special)parts.Add(UiLang.Label(c.Group));
         return String.Join("  ",parts);
     }
     static List<PaperRow> Rows(Graphics g,Goddess goddess,int width,float px,bool reference=false){
@@ -530,17 +607,17 @@ internal sealed class Sheet : IDisposable {
         var rows=new List<PaperRow>();string previous=null;
         using(Font body=Style.Font(px,false))using(Font bold=Style.Font(px,true))using(Font small=Style.Font(Math.Max(7,px*.90f),false)){
             int inner=width-2*pad,usable=inner-gap,cap=usable*67/100;
-            int tagHeight=TextHeight(g,"공격",small,inner)+2;
+            int tagHeight=TextHeight(g,UiLang.Label("공격"),small,inner)+2;
             foreach(Card card in goddess.Cards){
                 string[] resources=card.Resource.Split(new string[]{" · "},StringSplitOptions.RemoveEmptyEntries);
                 string cost=resources.FirstOrDefault(p=>p.StartsWith("소비 "));
-                var row=new PaperRow{Card=card,Cost=cost==null?"":cost.Substring(3),Divider=previous!=null&&previous!=card.Group?1:0};
+                var row=new PaperRow{Card=card,Cost=cost==null?"":UiLang.Label(cost.Substring(3)),Divider=previous!=null&&previous!=card.Group?1:0};
                 row.Mark=row.Cost.Length==0?0:Math.Max((int)Math.Ceiling(px*1.6),TextWidth(g,row.Cost,small)+2*pad+4);
                 string stats=Stats(card,resources);
                 row.Kinds=card.Kind.Split(new string[]{" · "},StringSplitOptions.RemoveEmptyEntries);
-                row.KindWidths=row.Kinds.Select(k=>TextWidth(g,k,small)+2*pad).ToArray();
+                row.KindWidths=row.Kinds.Select(k=>TextWidth(g,UiLang.Label(k),small)+2*pad).ToArray();
                 int tags=row.KindWidths.Sum()+Math.Max(0,row.Kinds.Length-1)*2;
-                string kind=String.Join("/",row.Kinds),fullMeta=stats.Length==0?kind:kind+"  "+stats;
+                string kind=String.Join("/",row.Kinds.Select(UiLang.Label).ToArray()),fullMeta=stats.Length==0?kind:kind+"  "+stats;
                 int preferred=Math.Min(cap,Math.Max(usable/5,TextWidth(g,card.Name,bold)+row.Mark+4*pad));
                 int all=reference?TextWidth(g,fullMeta,small):tags+(stats.Length==0?0:gap+TextWidth(g,stats,small));
                 bool inline=all<=usable-preferred;
@@ -589,11 +666,11 @@ internal sealed class Sheet : IDisposable {
             TextRenderer.DrawText(g,row.Cost,small,new Rectangle(x,y,row.Mark,nh),ink,OneLine|TextFormatFlags.HorizontalCenter);
         }
         TextRenderer.DrawText(g,row.Card.Name,bold,new Rectangle(x+row.Mark+2*pad,y+1,row.Band-row.Mark-4*pad,nh-2),Color.White,Wrap);
-        int tagX=right+pad+1,tagH=TextHeight(g,"공격",small,width)+2;
+        int tagX=right+pad+1,tagH=TextHeight(g,UiLang.Label("공격"),small,width)+2;
         for(int i=0;i<row.Kinds.Length;i++){
             var bounds=new Rectangle(tagX,mid-tagH/2,row.KindWidths[i],tagH);
             Style.Fill(g,bounds,KindColor(row.Kinds[i]));
-            TextRenderer.DrawText(g,row.Kinds[i],small,bounds,Color.FromArgb(30,27,28),OneLine|TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g,UiLang.Label(row.Kinds[i]),small,bounds,Color.FromArgb(30,27,28),OneLine|TextFormatFlags.HorizontalCenter);
             tagX+=bounds.Width+2;
         }
         int statsX=tagX-2+pad+1;
@@ -716,6 +793,7 @@ internal sealed class SavedState {
     internal bool GameRelative=true;
     internal const int DefaultScale=120;
     internal int Scale=DefaultScale;
+    internal string Language="";  // Empty follows Windows UI culture.
     internal bool HasPosition {get{return !double.IsNaN(X) && !double.IsNaN(Y);}}
     internal static readonly string DefaultPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Furuyoni","ReferenceTable","sheet-position-and-picks.txt");
@@ -727,7 +805,7 @@ internal sealed class SavedState {
     static int ReadScale(string value,string version){
         int number;
         if(!Int32.TryParse(value,NumberStyles.Integer,Invariant,out number))return DefaultScale;
-        if(version=="sheet-5" || version=="sheet-6" || version=="sheet-7" || version=="sheet-8")
+        if(version=="sheet-5" || version=="sheet-6" || version=="sheet-7" || (version=="sheet-8" || version=="sheet-9"))
             return number==80 || number==100 || number==120?number:DefaultScale;
         if(number==80 || number==85 || number==100)return 80;
         if(number==120 || number==140)return version=="sheet-1"?80:number-20;
@@ -737,15 +815,16 @@ internal sealed class SavedState {
         var s=new SavedState();
         if(lines.Length<1)return s;
         string version=lines[0];
-        if((version=="sheet-8" && lines.Length>=7) ||
+        if(((version=="sheet-8" || version=="sheet-9") && lines.Length>=7) ||
            ((version=="sheet-6" || version=="sheet-7") && lines.Length>=8)){
             s.X=ReadFraction(lines[1]);s.Y=ReadFraction(lines[2]);
             int x,y;
             if(s.HasPosition && Int32.TryParse(lines[3],NumberStyles.Integer,Invariant,out x) &&
                Int32.TryParse(lines[4],NumberStyles.Integer,Invariant,out y))s.LastScreenAnchor=new Point(x,y);
             s.GameRelative=lines[5]=="game";
-            int scaleIndex=version=="sheet-8"?6:8;
+            int scaleIndex=(version=="sheet-8" || version=="sheet-9")?6:8;
             if(lines.Length>scaleIndex)s.Scale=ReadScale(lines[scaleIndex],version);
+            if(scaleIndex==6 && lines.Length>7)s.Language=UiLang.Preference(lines[7]);
         }else if((version=="sheet-4" || version=="sheet-5") && lines.Length>=7){
             // The right-hand toolbar carried the camera in the original two-handle viewer.
             s.X=ReadFraction(lines[3]);s.Y=ReadFraction(lines[4]);
@@ -777,10 +856,10 @@ internal sealed class SavedState {
         LastScreenAnchor=anchor;GameRelative=gameView;
     }
     internal string[] Lines(){
-        return new string[]{"sheet-8",X.ToString("R",Invariant),Y.ToString("R",Invariant),
+        return new string[]{"sheet-9",X.ToString("R",Invariant),Y.ToString("R",Invariant),
             LastScreenAnchor.HasValue?LastScreenAnchor.Value.X.ToString(Invariant):"",
             LastScreenAnchor.HasValue?LastScreenAnchor.Value.Y.ToString(Invariant):"",
-            GameRelative?"game":"desktop",Scale.ToString(Invariant)};
+            GameRelative?"game":"desktop",Scale.ToString(Invariant),Language};
     }
     internal void Save(string path){
         if(path==null)return;
@@ -854,7 +933,7 @@ internal sealed class HandleBar : Glass {
     internal bool Busy;
     internal bool DuelActive {get;private set;}
     internal string PairHint {get;private set;}
-    internal string DuelLabel {get{return DuelActive?"결착!":"인식 시작!";}}
+    internal string DuelLabel {get{return UiLang.Label(DuelActive?"결착!":"인식 시작!");}}
     internal bool Dragging { get {return dragging;} }
     ToolPart pressed=ToolPart.None,hot=ToolPart.None;
     bool dragging;
@@ -865,7 +944,7 @@ internal sealed class HandleBar : Glass {
     readonly Color ground=Color.FromArgb(45,44,40), edge=Color.FromArgb(185,175,152), cream=Color.FromArgb(255,250,237);
 
     internal HandleBar(){
-        Text=Win.ToolbarTitle;SetDuel(false,"미확인/미확인");
+        Text=Win.ToolbarTitle;SetDuel(false,UiLang.Unknown+"/"+UiLang.Unknown);
         Opacity=1;BackColor=ground;
         hint.Popup+=delegate(object sender,PopupEventArgs e){e.Cancel=System.Diagnostics.Stopwatch.GetTimestamp()<resumeHintsAt;};
     }
@@ -877,9 +956,9 @@ internal sealed class HandleBar : Glass {
     }
     ToolPart At(Point p){return PartAt(ClientSize,p);}
     internal void SetDuel(bool active,string pair){
-        if(DuelActive==active && PairHint==pair)return;
+        // Language changes also refresh accessibility and hover text.
         DuelActive=active;PairHint=pair;
-        AccessibleName="상대 여신 요약표 · 이동, "+DuelLabel+", 종료";
+        AccessibleName=UiLang.Label("toolbar")+", "+DuelLabel+", "+UiLang.Label("종료");
         if(IsHandleCreated)UpdateTip(hot);
         Invalidate();
     }
@@ -907,8 +986,8 @@ internal sealed class HandleBar : Glass {
         UpdateTip(part);Invalidate();
     }
     internal string HintFor(ToolPart part){
-        if(part==ToolPart.Grip)return PairHint+Environment.NewLine+"요약표 위치는 화면 최상단을 추천드립니다.";
-        if(part==ToolPart.Duel)return DuelActive?"결투를 마치고 두 여신 선택 해제":"상대 여신 얼굴 인식";
+        if(part==ToolPart.Grip)return PairHint+Environment.NewLine+UiLang.Label("hint.position");
+        if(part==ToolPart.Duel)return UiLang.Label(DuelActive?"hint.end":"hint.scan");
         return "";
     }
     void UpdateTip(ToolPart part){
@@ -975,8 +1054,11 @@ internal sealed class HandleBar : Glass {
         base.WndProc(ref m);
     }
     static void Label(Graphics g,string s,Font font,Color color,Rectangle r) {
-        TextRenderer.DrawText(g,s,font,r,color,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|
-            TextFormatFlags.SingleLine|TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+        const TextFormatFlags flags=TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter;
+        int w=TextRenderer.MeasureText(g,s,font,new Size(4096,200),flags).Width;
+        if(w<=r.Width){TextRenderer.DrawText(g,s,font,r,color,flags);return;}
+        using(var fit=new Font(font.FontFamily,Math.Max(1f,font.Size*Math.Max(1,r.Width-1)/w),font.Style,font.Unit))
+            TextRenderer.DrawText(g,s,fit,r,color,flags);
     }
     static void DrawGrip(Graphics g,Brush b,int x,int y,int step) {
         int d=Math.Max(2,step/2);
@@ -1009,7 +1091,7 @@ internal sealed class HandleBar : Glass {
             int cy=h/2,duelLeft=h*3/2,closeLeft=w-h;
             if(hot==ToolPart.Grip)Style.Fill(g,new Rectangle(0,0,duelLeft,h),Color.FromArgb(65,63,58));
             int step=Math.Max(3,h/8);DrawGrip(g,brush,h/5,cy-step-1,step);
-            Label(g,"이동",font,cream,new Rectangle(h/2,0,duelLeft-h/2-2,h));
+            Label(g,UiLang.Label("이동"),font,cream,new Rectangle(h/2,0,duelLeft-h/2-2,h));
             if(hot==ToolPart.Close)Style.Fill(g,new Rectangle(closeLeft,0,h,h),Color.FromArgb(143,53,53));
             if(closeLeft>duelLeft){
                 Color fill=DuelActive?(hot==ToolPart.Duel?Color.FromArgb(27,114,100):Color.FromArgb(20,94,82)):
@@ -1141,7 +1223,7 @@ internal sealed class OverlayApp : ApplicationContext {
     IntPtr game,pendingPhoto;
     int photoDeadline,photoVersion;
     string pendingFeedback;
-    const string UnknownPairFeedback="두 여신 미확인 · 우측 여신 초상화가 보이는 상태에서 재시도 혹은 우클릭으로 수동 지정하세요";
+    static string UnknownPairFeedback {get{return UiLang.Label("hint.unknown");}}
     Rectangle viewport,workArea;
     bool waitingStrip=true,inGameBefore,watchingExit;
     int hovered=-1;
@@ -1151,11 +1233,14 @@ internal sealed class OverlayApp : ApplicationContext {
 
     internal OverlayApp(Catalog catalog,bool checking=false,string testSettings=null){
         this.catalog=catalog;
+        UiLang.Code="ko"; // Fixed Korean sample keeps the user size independent of the selected UI language.
         float medium=Sheet.MeasureYukihiMedium(catalog.ById["f19"]);
         sheets=new Sheet[]{new Sheet(medium),new Sheet(medium)};
         settingsFile=checking?testSettings:SavedState.DefaultPath;
         saved=SavedState.Load(settingsFile);
-        // Picks belong to the current duel. Older settings may contain picks, but only layout is loaded.
+        UiLang.Code=checking?"ko":UiLang.Resolve(saved.Language,CultureInfo.CurrentUICulture.Name);
+        bar.SetDuel(false,UiLang.Unknown+"/"+UiLang.Unknown);
+        // Picks belong to the current duel. Keep only position, scale and language.
         Point screenPoint=saved.LastScreenAnchor ?? Screen.PrimaryScreen.WorkingArea.Location;
         if(saved.LastScreenAnchor.HasValue && screenPoint.X>Int32.MinValue)screenPoint.X--;
         workArea=Screen.FromPoint(screenPoint).WorkingArea;viewport=workArea;
@@ -1179,9 +1264,9 @@ internal sealed class OverlayApp : ApplicationContext {
         IntPtr handle=bar.Handle;
         if(!checking){
             trayMenu=new ContextMenuStrip();
-            trayMenu.Items.Add("요약표 손잡이 표시",null,delegate{Reveal();});
-            trayMenu.Items.Add("종료",null,delegate{bar.Close();});
-            tray=new NotifyIcon{Icon=SystemIcons.Application,Text="후루요니 요약표",ContextMenuStrip=trayMenu};
+            trayMenu.Items.Add(UiLang.Label("show"),null,delegate{Reveal();});
+            trayMenu.Items.Add(UiLang.Label("종료"),null,delegate{bar.Close();});
+            tray=new NotifyIcon{Icon=SystemIcons.Application,Text=UiLang.Label("title"),ContextMenuStrip=trayMenu};
             tray.DoubleClick+=delegate{Reveal();};
             tray.Visible=true;
             changes=new WindowChanges(delegate(bool raise){QueueLayout(raise,game==IntPtr.Zero && gamePid!=0);});
@@ -1374,9 +1459,9 @@ internal sealed class OverlayApp : ApplicationContext {
     }
     void Note(string text){bar.Feedback(text);}
     void SetPair(Goddess upper,Goddess lower,bool announce){
-        sheets[0].SelectCardPool(upper,"미확인");
-        sheets[1].SelectCardPool(lower,"미확인");
-        string pair=(upper==null?"미확인":upper.Name)+"/"+(lower==null?"미확인":lower.Name);
+        sheets[0].SelectCardPool(upper,UiLang.Unknown);
+        sheets[1].SelectCardPool(lower,UiLang.Unknown);
+        string pair=(upper==null?UiLang.Unknown:upper.Name)+"/"+(lower==null?UiLang.Unknown:lower.Name);
         bar.SetDuel(HasCards,pair);
         if(!HasCards){hoverWatch.Stop();hovered=-1;board.Clear();}
         pendingFeedback=announce?(HasCards?pair:UnknownPairFeedback):null;
@@ -1398,13 +1483,26 @@ internal sealed class OverlayApp : ApplicationContext {
         saved.Scale=percent;
         saved.Save(settingsFile);
     }
+    void SetLanguage(string code){
+        saved.Language=UiLang.Preference(code);
+        UiLang.Code=UiLang.Resolve(saved.Language,CultureInfo.CurrentUICulture.Name);
+        saved.Save(settingsFile);
+        bar.HideTip();board.Clear();
+        foreach(var sheet in sheets)sheet.DropCache();
+        if(tray!=null){
+            tray.Text=UiLang.Label("title");
+            trayMenu.Items[0].Text=UiLang.Label("show");
+            trayMenu.Items[1].Text=UiLang.Label("종료");
+        }
+        SetPair(sheets[0].Selection,sheets[1].Selection,false);
+    }
     void BuildMenu(PopupMenu menu){
         for(int i=0;i<sheets.Length;i++){
             int slot=i;
             var current=sheets[slot].Selection;
-            string side=slot==0?"첫 번째":"두 번째";
-            IntPtr entry=menu.Group(menu.Root,side+" 여신 · "+(current==null?"직접 지정":current.Name));
-            foreach(var group in catalog.Forms.GroupBy(f=>f.Name.Split(' ')[0])){
+            string side=UiLang.Label(slot==0?"첫 번째 여신":"두 번째 여신");
+            IntPtr entry=menu.Group(menu.Root,side+" · "+(current==null?UiLang.Label("직접 지정"):current.Name));
+            foreach(var group in catalog.Forms.GroupBy(f=>f.Name.StartsWith("Piece of ",StringComparison.Ordinal)?f.Name:f.Name.Split(' ')[0])){
                 IntPtr family=menu.Group(entry,group.Key);
                 foreach(var f in group){
                     Goddess pick=f;
@@ -1413,13 +1511,20 @@ internal sealed class OverlayApp : ApplicationContext {
             }
         }
         menu.Separator();
-        IntPtr sizing=menu.Group(menu.Root,"요약지 크기");
+        IntPtr sizing=menu.Group(menu.Root,UiLang.Label("요약지 크기"));
         foreach(int size in new int[]{80,100,120}){
             int percent=size;
-            string label=percent==80?"작음 (80%)":percent==100?"중간 (100%)":"큼 (120%)";
+            string label=UiLang.Label(percent==80?"작음":percent==100?"중간":"큼")+" ("+percent+"%)";
             menu.Item(sizing,label,delegate{SetScale(percent);},saved.Scale==percent);
         }
-        menu.Item(menu.Root,"종료",bar.Close);
+        IntPtr language=menu.Group(menu.Root,UiLang.Label("language"));
+        menu.Item(language,UiLang.Label("system"),delegate{SetLanguage("");},saved.Language=="");
+        for(int i=0;i<UiLang.Codes.Length;i++){
+            string code=UiLang.Codes[i];
+            menu.Item(language,UiLang.Display[i],delegate{SetLanguage(code);},saved.Language==code);
+        }
+        menu.Separator();
+        menu.Item(menu.Root,UiLang.Label("종료"),bar.Close);
     }
     void ShowMenu(Point point){
         if(closing || menuTracking || !bar.Visible)return;
@@ -1435,9 +1540,9 @@ internal sealed class OverlayApp : ApplicationContext {
                 BuildMenu(popup);
                 if(Win.GetForegroundWindow()==owner || Win.SetForegroundWindow(owner))
                     selected=popup.Show(owner,point);
-                else Note("게임 창을 선택한 후 손잡이를 다시 우클릭하세요.");
+                else Note(UiLang.Label("error.focus"));
             }
-        }catch(Win32Exception){Note("메뉴를 열 수 없습니다. 손잡이를 다시 우클릭하세요.");}
+        }catch(Win32Exception){Note(UiLang.Label("error.menu"));}
         finally{
             if(!closing && Win.IsWindow(owner)){
                 // Restore only while this menu's owner still has focus. Respect Alt+Tab.
@@ -1578,6 +1683,13 @@ internal sealed class OverlayApp : ApplicationContext {
         if(pendingFeedback!="오보로 A2 · 소실/코르누" ||
            bar.HintFor(ToolPart.Grip)!=pendingFeedback+Environment.NewLine+"요약표 위치는 화면 최상단을 추천드립니다." ||
            bar.HintFor(ToolPart.Duel)!="결투를 마치고 두 여신 선택 해제")return false;
+        foreach(string locale in UiLang.Codes){
+            SetLanguage(locale);
+            if(!bar.DuelActive || bar.Size!=idleSize || sheets[0].Selection!=catalog.ById["f18"] ||
+               sheets[1].Selection!=catalog.ById["f36"] || UiLang.Code!=locale ||
+               bar.PairHint!=sheets[0].Selection.Name+"/"+sheets[1].Selection.Name)return false;
+        }
+        SetLanguage("ko");saved.Language="";
         menuTracking=false;
         LayoutNow();
         ConfigureHover(true);
@@ -1711,6 +1823,8 @@ internal static class Program {
                    state.Lines().Contains("f18") || state.Lines().Contains("f36"))return false;
             }
         }
+        var v8=SavedState.Parse(new string[]{"sheet-8","0.4","0.3","422","240","game","80"});
+        if(v8.Scale!=80 || v8.Language!="" || !v8.HasPosition)return false;
         var blank=new SavedState();
         if(blank.Scale!=120 || blank.HasPosition || SavedState.Load(null).Scale!=120)return false;
         foreach(string scale in new string[]{"80","100","120","", "invalid"}){
@@ -1722,7 +1836,7 @@ internal static class Program {
         }
         // Older sheet-7 files may include measured nameplate widths after the scale.
         var legacy=SavedState.Parse(new string[]{"sheet-7","0.4","0.3","422","240","game","f8","f38","100","331","334"});
-        if(legacy.Lines().Length!=7 || legacy.Lines()[0]!="sheet-8" || legacy.Scale!=100 || legacy.X!=.4 || legacy.Y!=.3 ||
+        if(legacy.Lines().Length!=8 || legacy.Lines()[0]!="sheet-9" || legacy.Scale!=100 || legacy.X!=.4 || legacy.Y!=.3 ||
            legacy.LastScreenAnchor!=new Point(422,240) || !legacy.GameRelative ||
            legacy.Lines().Contains("f8") || legacy.Lines().Contains("f38"))return false;
         var partial=SavedState.Parse(new string[]{"sheet-6","0.4","0.3","422","240","game","f8","f38"});
@@ -1737,7 +1851,7 @@ internal static class Program {
         var point=new Point(view.Left+814,view.Top+215);
         sample.Move(view,point,true);sample.Scale=120;
         var read=SavedState.Parse(sample.Lines());
-        if(!read.GameRelative || read.Scale!=120 || read.Lines().Length!=7 ||
+        if(!read.GameRelative || read.Scale!=120 || read.Lines().Length!=8 ||
            read.LastScreenAnchor!=point || read.Anchor(view,true)!=point || read.Anchor(view,false)!=point)return false;
         var moved=new Rectangle(140,100,960,540);
         if(read.Anchor(moved,true)!=Position.Anchor(moved,read.X,read.Y))return false;
@@ -1934,6 +2048,7 @@ internal static class Program {
     static int CheckPortraitFiles(string directory) {
         var catalog = new Catalog(true);
         if (!SpriteTests(catalog)) return 12;
+        if (!UiLang.Test(catalog)) return 13;
         if (directory == null) return 0;
         string[] paths = Directory.GetFiles(directory, "*.tsv");
         if (paths.Length == 0) return 12;
@@ -1975,12 +2090,13 @@ internal static class Program {
                 var sample=new Catalog(true);
                 if(!PlacementTests() || !SavedLayoutTests() || !NameplateHoverTests() || !MenuFocusTests())return 11;
                 if(!SpriteTests(sample))return 12;
-                if(!CompactPaperTests(sample))return 13;
+                if(!UiLang.Test(sample)||!CompactPaperTests(sample))return 13;
                 if(!WindowTests())return 14;
                 if(!FolderAndCloseTest(false))return 15;
                 if(!FolderAndCloseTest(true))return 16;
                 return 0;
             }
+            var data=new Catalog();
             using(var instance=new Mutex(false,@"Local\Furuyoni.ReferenceSheets.CompactOverlay")){
                 bool owns=TakeInstance(instance);
                 if(!owns){
@@ -1997,16 +2113,18 @@ internal static class Program {
                         Thread.Sleep(60);
                     }
                 }
-                if(!owns)throw new InvalidOperationException("이미 열린 요약표의 × 또는 알림 영역의 종료를 누른 뒤 다시 실행하세요.");
-                try {using(var app=new OverlayApp(new Catalog()))Application.Run(app);}
+                if(!owns){
+                    UiLang.Code=UiLang.Resolve(SavedState.Load(SavedState.DefaultPath).Language,CultureInfo.CurrentUICulture.Name);
+                    throw new InvalidOperationException(UiLang.Label("error.open"));
+                }
+                try {using(var app=new OverlayApp(data))Application.Run(app);}
                 finally {instance.ReleaseMutex();}
             }
             return 0;
         } catch(Exception ex){
-            if(!check && !probe)MessageBox.Show("실행할 수 없습니다.\n\n"+ex.Message,"후루요니 요약표",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            if(!check && !probe)MessageBox.Show(UiLang.Label("error.start")+"\n\n"+ex.Message,UiLang.Label("title"),MessageBoxButtons.OK,MessageBoxIcon.Error);
             return 1;
         }
     }
 }
 }
-	 
