@@ -1,0 +1,11 @@
+/Furuyoni_Table.exe
+/Store/
+/.furuyoni-build-*/
+
+/PRIVACY_DRAFT.md
+/STORE_LISTINGS.md
+/STORE_SUBMISSION.md
+
+*.pfx
+*.p12
+*.key
