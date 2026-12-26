@@ -35,7 +35,8 @@ Steam판 결투 화면에서 상대 여신이 고를 수 있는 카드를 확인
 
 본 프로그램은 게임 종료 시 자동으로 종료됩니다.
 
-문의&버그리포트: petalmoon.dev@gmail.com
-
 원작 『벚꽃 내리는 시대에 결투를』(桜降る代に決闘を)의 저작권은 **BakaFire Party**에 있습니다. 일러스트는 **TOKIAME**가 담당했습니다. [원작 공식 안내](https://furuyoni.sekiseiro.com/re/add-contents/commons/)
+
+## 문의&버그리포트: petalmoon.dev@gmail.com
+
                                                                                                   		       
