@@ -1,42 +1,47 @@
-# 후루요니 · 상대 여신 요약표
+# Furuyoni Table
 
-Steam판 결투 화면에서 상대 여신이 고를 수 있는 카드를 확인하는 비공식 도우미입니다.
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
-[![Windows용 최신 버전 다운로드](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest)
+Furuyoni Table is an unofficial Windows overlay for the Steam version of [Sakura Arms \~Radiant Duels\~](https://store.steampowered.com/app/3446770/). Hover over either opposing Megami during a duel to see the cards available to your opponent.
 
-기본적으로 EXE만 받아서 실행시키면 되지만
+[![Download for Windows](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Download%20for%20Windows&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [Release notes](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
-빌드를 하고 싶은 분들은 코드를 다운받아서 Build.cmd를 실행시키면 됩니다!
+Download [Furuyoni_Table.exe](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe). The overlay runs without installation and requires the game on Steam.
 
-## 사용법
+## During a duel
 
-1. **`Furuyoni_Table.exe`**를 더블클릭하세요.
-2. 결투 화면 오른쪽 위에 상대 여신 얼굴이 보이면 **인식 시작!**을 누르세요. 한 명이라도 인식하면 버튼이 청록색 **결착!**으로 바뀌고, 위쪽/아래쪽 순서로 이름을 알려줍니다.
-3. 확인된 여신의 **얼굴이나 이름표** 위에 마우스를 올리면 손잡이 아래에 요약표가 뜹니다. 마우스를 떼면 다시 접힙니다.
-4. 결투가 끝나면 **결착!**을 누르세요. 두 여신을 비우고 다음 결투를 기다립니다.
+1. Launch the game, then double-click `Furuyoni_Table.exe`. If the toolbar is hidden, click the game window.
+2. When both opposing portraits are visible in the upper right, click **Scan**. If the overlay recognizes at least one Megami, the button turns teal and reads **End duel**. A tooltip lists the upper Megami first, then the lower one.
+3. Hover over a recognized portrait or its nameplate to open the card reference below the toolbar. You can hover anywhere on the nameplate, including the pointed tip. Move the pointer away to hide the reference.
+4. When the duel is over, click **End duel** to clear both selections for the next duel.
 
-한 명만 인식하면 이름이 **토코요/미확인**처럼 표시됩니다. 손잡이를 우클릭해 빈 쪽을 직접 지정할 수 있습니다. 둘 다 미확인이면 결투 시 우상단 상대 여신 초상화가 보일 때 **인식 시작!**을 다시 누르거나 우클릭으로 여신을 지정하세요.
+If the tooltip shows **Tokoyo/Unknown**, right-click the toolbar and choose **Second Megami** to select the lower Megami manually. If neither portrait is recognized, make sure both are visible and click **Scan** again, or select both Megami manually.
 
-모든 여신은 얼굴과 이름표 본체의 뾰족한 끝까지 마우스에 반응합니다.
+## Toolbar controls
 
-## 손잡이 사용법
-
-| 하고 싶은 일 | 조작 |
+| What you want to do | How |
 | --- | --- |
-| 요약표 옮기기 | **이동**을 잡고 끌기 |
-| 인식된 여신 둘 확인하기 | **이동** 위에 마우스 올리기 |
-| 글자 크기 바꾸기 | 손잡이 우클릭 → **요약지 크기** |
-| 잘못 인식된 여신 바꾸기 | 손잡이 우클릭 → **첫 번째 여신** 또는 **두 번째 여신** |
-| 직접 종료하기 | 손잡이의 **×** 클릭하기 |
+| Move the reference | Drag **Move** |
+| Check both names | Hover over **Move** |
+| Change the text size | Right-click → **Sheet size** |
+| Correct a selection | Right-click → **First Megami** (upper) or **Second Megami** (lower) |
+| Change the language | Right-click → **Language** → choose a language or **Use Windows language** |
+| Close the overlay | Click **×** |
 
-> 요약표 위치는 화면 최상단을 추천드립니다.
+> Place the toolbar at the top of the screen to leave room for the cards below it.
 
-처음에는 게임 화면 왼쪽 위에 **큼(120%)**으로 뜹니다. 위치와 크기는 다음 실행에도 유지됩니다.
+On first launch, the toolbar appears in the upper left of the game window. The default sheet size is **Large (120%)**, and the overlay follows your Windows display language. The overlay remembers the toolbar position, sheet size and language for your next session.
 
-본 프로그램은 게임 종료 시 자동으로 종료됩니다.
+The overlay closes automatically when you exit the game.
 
-원작 『벚꽃 내리는 시대에 결투를』(桜降る代に決闘を)의 저작권은 **BakaFire Party**에 있습니다. 일러스트는 **TOKIAME**가 담당했습니다. [원작 공식 안내](https://furuyoni.sekiseiro.com/re/add-contents/commons/)
+## Build from source
 
-## 문의&버그리포트: petalmoon.dev@gmail.com
+Download and extract the source ZIP. In the project folder, run `Build.cmd exe` from Command Prompt to build just the EXE. To build both the EXE and the Store MSIX package, install the Windows SDK with MakeAppx and run `Build.cmd`. [Technical notes in Korean](TECHNICAL_NOTES.md)
 
-                                                                                                  		       
+---
+
+**Questions and bug reports** · [petalmoon.dev@gmail.com](mailto:petalmoon.dev@gmail.com) · [Privacy policy](PRIVACY.md#en)
+
+[桜降る代に決闘を](https://furuyoni.sekiseiro.com/) (Sakura Arms) © **BakaFire Party**. Illustrations by **TOKIAME**.
+
+[ふるよに再演コモンズ/BakaFire,TOKIAME](https://furuyoni.sekiseiro.com/re/add-contents/commons/)
