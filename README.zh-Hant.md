@@ -4,7 +4,7 @@
 
 這是為 Steam 版《[散櫻亂武 ～絢爛競演～](https://store.steampowered.com/app/3446770/)》製作的非官方輔助工具。對局時，將滑鼠游標移到對手的女神頭像上，就能查看該女神可選用的卡牌。
 
-[![下載 Windows 版](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=%E4%B8%8B%E8%BC%89%20Windows%20%E7%89%88&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [更新說明](https://github.com/minkyu1180/furuyoni-table/releases/latest)
+[![下載 Windows 版](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=%E4%B8%8B%E8%BC%89%20Windows%20%E7%89%88&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [從 Microsoft Store 安裝](https://apps.microsoft.com/detail/9NNCL9NHDC08) · [更新說明](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
 下載 [Furuyoni_Table.exe](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) 即可使用，無須安裝本工具。遊戲本體須另行安裝。
 

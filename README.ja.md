@@ -4,7 +4,7 @@
 
 Steam版『[桜降る代に決闘を ～絢爛競演～](https://store.steampowered.com/app/3446770/)』の非公式ツールです。決闘中に相手のメガミにカーソルを合わせると、そのメガミが使えるカードを一覧で確認できます。
 
-[![Windows 版をダウンロード](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [リリースノート](https://github.com/minkyu1180/furuyoni-table/releases/latest)
+[![Windows 版をダウンロード](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [Microsoft Store からインストール](https://apps.microsoft.com/detail/9NNCL9NHDC08) · [リリースノート](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
 [Furuyoni_Table.exe](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) をダウンロードするだけで使えます。ツールのインストールは不要です。ゲーム本体は別途インストールしてください。
 
