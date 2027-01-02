@@ -4,7 +4,7 @@
 
 Furuyoni Table is an unofficial Windows overlay for the Steam version of [Sakura Arms \~Radiant Duels\~](https://store.steampowered.com/app/3446770/). Hover over either opposing Megami during a duel to see the cards available to your opponent.
 
-[![Download for Windows](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Download%20for%20Windows&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [Release notes](https://github.com/minkyu1180/furuyoni-table/releases/latest)
+[![Download for Windows](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Download%20for%20Windows&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [Get it from Microsoft Store](https://apps.microsoft.com/detail/9NNCL9NHDC08) · [Release notes](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
 Download [Furuyoni_Table.exe](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe). The overlay runs without installation and requires the game on Steam.
 

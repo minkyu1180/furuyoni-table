@@ -4,7 +4,7 @@
 
 Steam판 [벚꽃 내리는 시대에 결투를](https://store.steampowered.com/app/3446770/)의 결투 화면에서 상대 여신이 고를 수 있는 카드를 확인하는 비공식 도우미입니다.
 
-[![Windows 다운로드](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [릴리즈 노트](https://github.com/minkyu1180/furuyoni-table/releases/latest)
+[![Windows 다운로드](https://img.shields.io/github/v/release/minkyu1180/furuyoni-table?display_name=tag&style=flat-square&logo=github&label=Windows%20%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&color=A63F68)](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe) · [Microsoft Store에서 설치](https://apps.microsoft.com/detail/9NNCL9NHDC08) · [릴리즈 노트](https://github.com/minkyu1180/furuyoni-table/releases/latest)
 
 [Furuyoni_Table.exe](https://github.com/minkyu1180/furuyoni-table/releases/latest/download/Furuyoni_Table.exe)만 내려받아 설치 없이 바로 실행할 수 있습니다. 게임은 별도로 설치해 주세요.
 
