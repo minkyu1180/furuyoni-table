@@ -11,7 +11,7 @@
 | 무설치 EXE만 빌드 | `Build.cmd exe` → `Furuyoni_Table.exe` |
 | EXE와 MSIX 빌드 | `Build.cmd` → `Furuyoni_Table.exe`, `Store/Furuyoni_Table_<버전>_neutral.msix` |
 | 패키징 | `packaging/StoreBuild.cs`, `packaging/AppxManifest.xml` |
-| 소스와 아이콘 | `source/Overlay.cs`, `source/catalog.tsv`, `source/Honoka.ico.b64` |
+| 소스와 아이콘 | `source/Overlay.cs`, `source/catalog.tsv`, `source/Honoka.png`, `source/Honoka.ico.b64` |
 | 창 | 클릭을 받는 손잡이 `HandleBar` 하나와 클릭이 게임으로 통과하는 요약표 `Board` 하나 |
 | 카드 풀 | 여신 판본 55개. 두 상대 슬롯은 각자 `Sheet`와 요약 이미지 캐시를 가짐 |
 | 사용자 설정 | `%LOCALAPPDATA%\Furuyoni\ReferenceTable\sheet-position-and-picks.txt` |
@@ -102,7 +102,7 @@ Build.cmd exe
 
 두 빌드 방식 모두 Windows의 .NET Framework 4.x C# 컴파일러(`csc.exe`)와 `packaging/StoreBuild.cs`를 사용합니다. EXE만 만들 때는 Windows SDK가 필요 없습니다.
 
-`Build.cmd`는 임시 폴더에 빌드 도구를 컴파일합니다. 이 도구는 `Honoka.ico.b64`를 디코딩해 `/win32icon`으로 아이콘을 적용하고, `/resource`로 `catalog.tsv`를 EXE에 포함합니다. 새 EXE에 `--check-faces`를 전달해 초상화, 다국어 목록, 판본별 카드 ID, 언어 설정 저장과 복원을 검사합니다. 검사를 통과한 EXE를 프로젝트 루트에 저장합니다.
+`Build.cmd`는 임시 폴더에 빌드 도구를 컴파일합니다. 이 도구는 `Honoka.png`를 각 크기에 맞춰 EXE와 알림 영역의 아이콘으로 사용합니다. `catalog.tsv`는 `/resource`로 EXE에 포함합니다. 새 EXE에 `--check-faces`를 전달해 초상화, 다국어 목록, 판본별 카드 ID, 언어 설정 저장과 복원을 검사합니다. 검사를 통과한 EXE를 프로젝트 루트에 저장합니다.
 
 ### 무설치 EXE와 스토어용 MSIX 함께 만들기
 
@@ -110,9 +110,9 @@ Build.cmd exe
 Build.cmd
 ```
 
-`Build.cmd`를 더블클릭해도 됩니다. MSIX를 만들려면 Windows SDK의 `MakeAppx.exe`가 필요합니다. 자동으로 찾지 못하면 환경 변수 `MAKEAPPX_EXE`에 해당 파일의 전체 경로를 지정하세요.
+`Build.cmd`를 더블클릭해도 됩니다. MSIX를 만들려면 Windows SDK의 `MakeAppx.exe`와 `MakePri.exe`가 필요합니다. 자동으로 찾지 못하면 환경 변수 `MAKEAPPX_EXE`에 해당 파일의 전체 경로를 지정하세요.
 
-빌드 도구는 `packaging/AppxManifest.xml`의 패키지 ID, 게시자, 버전과 지원 언어를 확인합니다. 아이콘에서 로고 세 개를 생성하며, `packaging/Logo.png`가 있으면 해당 정사각형 PNG(최소 150 × 150px)를 로고 원본으로 사용합니다. 패키지를 풀어 EXE와 로고가 원본과 바이트 단위로 일치하는지 확인한 뒤 `Store/`에 저장합니다.
+빌드 도구는 `packaging/AppxManifest.xml`의 패키지 ID, 게시자, 버전과 지원 언어를 확인합니다. `Honoka.png`에서 작업 표시줄과 시작 메뉴 앱 목록용 아이콘을 만들고, `Honoka.ico.b64`에서 스토어 로고와 큰 타일을 만듭니다. 패키지를 풀어 EXE, 아이콘, 리소스 인덱스가 원본과 바이트 단위로 일치하는지 확인한 뒤 `Store/`에 저장합니다.
 
 MSIX 단계에서 실패해도 검사에 통과한 EXE는 남습니다. 이 경우 기존 `Store/`에 남은 이전 패키지를 새 빌드로 착각하지 않도록 빌드 결과를 확인하세요.
 
@@ -125,6 +125,6 @@ start "" /wait ".\Furuyoni_Table.exe" --self-test
 echo %ERRORLEVEL%
 ```
 
-성공 시 종료 코드는 `0`입니다. `11`은 배치·설정·호버·메뉴, `12`는 초상화·표본, `13`은 다국어 데이터, 언어 설정 또는 요약표 렌더링, `14`는 창 동작, `15`와 `16`은 각각 수동 종료와 게임 종료 연동 검사 실패를 뜻합니다.
+성공 시 종료 코드는 `0`입니다. `11`은 배치·설정·호버·메뉴, `12`는 초상화·표본, `13`은 다국어 데이터, 언어 설정 또는 요약표 렌더링, `14`는 창 동작, `15`와 `16`은 각각 수동 종료와 게임 종료 연동 검사 실패를 뜻합니다. `17`은 알림 영역 아이콘 검사 실패입니다.
 
 신라 A1 「사도」는 카드 사진과 일치하는 디지털판 상세 문구 키 `112395939195379713`을 적용했습니다. 신산은 상대 손패 1장만 패산 아래에 놓고, 귀모는 적정거리 0·2·4로 처리합니다.

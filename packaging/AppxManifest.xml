@@ -6,7 +6,7 @@
     IgnorableNamespaces="uap rescap">
   <Identity Name="petalMoon.CardReferenceOverlayforSakuraArms"
             Publisher="CN=7CA7438B-48A7-488A-9E20-0AE4317CCC31"
-            Version="1.0.0.0" ProcessorArchitecture="neutral" />
+            Version="1.0.2.0" ProcessorArchitecture="neutral" />
   <Properties>
     <DisplayName>Card Reference Overlay for Sakura Arms</DisplayName>
     <PublisherDisplayName>petalMoon</PublisherDisplayName>
