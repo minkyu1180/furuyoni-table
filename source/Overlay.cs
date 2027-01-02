@@ -1200,6 +1200,27 @@ internal sealed class PopupMenu : IDisposable {
     public void Dispose(){DestroyMenu(Root);} // DestroyMenu also releases every attached submenu.
 }
 
+// Keep Explorer's file icon and the notification icon independent of the
+// working directory, the Store install path and Explorer's icon cache.
+internal static class HonokaIcon {
+    internal static Icon Load(Size size) {
+        using (Stream stream = typeof(HonokaIcon).Assembly.GetManifestResourceStream("Honoka.ico")) {
+            if (stream == null) throw new InvalidDataException("Missing embedded Honoka.ico.");
+            return new Icon(stream, size.Width, size.Height);
+        }
+    }
+
+    // Exercise the same decoder as NotifyIcon without adding a test tray entry.
+    internal static bool Check() {
+        foreach (int n in new int[] { 16, 20, 24, 28, 32, 36, 40, 48, 56, 64 }) {
+            using (Icon icon = Load(new Size(n, n))) {
+                if (icon.Width != n || icon.Height != n || icon.Handle == IntPtr.Zero) return false;
+            }
+        }
+        return true;
+    }
+}
+
 internal sealed class OverlayApp : ApplicationContext {
     readonly Catalog catalog;
     readonly SavedState saved;
@@ -1213,6 +1234,7 @@ internal sealed class OverlayApp : ApplicationContext {
     bool menuTracking;
     IntPtr menuReturnGame;
     readonly NotifyIcon tray;
+    readonly Icon trayIcon;
     readonly ContextMenuStrip trayMenu;
     readonly WindowChanges changes;
     readonly System.Windows.Forms.Timer health=new System.Windows.Forms.Timer();
@@ -1266,7 +1288,8 @@ internal sealed class OverlayApp : ApplicationContext {
             trayMenu=new ContextMenuStrip();
             trayMenu.Items.Add(UiLang.Label("show"),null,delegate{Reveal();});
             trayMenu.Items.Add(UiLang.Label("종료"),null,delegate{bar.Close();});
-            tray=new NotifyIcon{Icon=SystemIcons.Application,Text=UiLang.Label("title"),ContextMenuStrip=trayMenu};
+            trayIcon=HonokaIcon.Load(SystemInformation.SmallIconSize);
+            tray=new NotifyIcon{Icon=trayIcon,Text=UiLang.Label("title"),ContextMenuStrip=trayMenu};
             tray.DoubleClick+=delegate{Reveal();};
             tray.Visible=true;
             changes=new WindowChanges(delegate(bool raise){QueueLayout(raise,game==IntPtr.Zero && gamePid!=0);});
@@ -1738,6 +1761,7 @@ internal sealed class OverlayApp : ApplicationContext {
         if(changes!=null)changes.Dispose();
         ReleaseGameProcess();
         if(tray!=null){tray.Visible=false;tray.Dispose();}
+        if(trayIcon!=null)trayIcon.Dispose();
         if(trayMenu!=null)trayMenu.Dispose();
         if(menuTracking)PopupMenu.EndMenu();
         board.Dispose();
@@ -2074,6 +2098,7 @@ internal static class Program {
         bool probe=args.Length>=2 && (args[0]=="--check-close" || args[0]=="--check-game");
         try {
             Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+            if (check && !HonokaIcon.Check()) return 17;
             if (facesOnly) return args.Length <= 2 ? CheckPortraitFiles(args.Length == 2 ? args[1] : null) : 2;
             Win.Dpi();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             if(probe){
